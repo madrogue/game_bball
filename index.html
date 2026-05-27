@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a1f0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Banana Ball">
+  <title>Banana Ball</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){var t=localStorage.getItem('bball_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+</head>
+<body>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="home-hero">
+      <div class="home-logo">
+        <div class="home-icon">🍌</div>
+        <div class="home-title">BANANA BALL</div>
+        <div class="home-sub">Unofficial BBCL Dice Game</div>
+      </div>
+    </div>
+    <div class="home-actions">
+      <button class="btn btn-primary btn-xl" id="btn-play">▶ Play Ball</button>
+      <button class="btn btn-secondary" id="btn-scores">📋 Past Games</button>
+      <button class="btn btn-ghost" id="btn-howto">? How to Play</button>
+      <button class="btn-theme" id="btn-theme" title="Toggle theme">🌙</button>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <div id="screen-setup" class="screen">
+    <div class="screen-header">
+      <button class="btn-back" id="btn-setup-back">&#8592;</button>
+      <h2>New Game</h2>
+      <div></div>
+    </div>
+    <div class="screen-body">
+      <div class="setup-group">
+        <div class="setup-label">Away Team</div>
+        <div class="team-grid" id="away-team-grid"></div>
+      </div>
+      <div class="setup-group">
+        <div class="setup-label">Home Team</div>
+        <div class="team-grid" id="home-team-grid"></div>
+      </div>
+      <div class="setup-group">
+        <div class="setup-label">Game Mode</div>
+        <div class="radio-group" id="mode-select">
+          <div class="radio-option selected" data-value="1p">
+            <div class="radio-header"><div class="radio-dot"></div><div class="radio-title">📱 1 Player vs AI</div></div>
+            <div class="radio-desc">You bat and field. AI handles the other team.</div>
+          </div>
+          <div class="radio-option" data-value="2p">
+            <div class="radio-header"><div class="radio-dot"></div><div class="radio-title">🤝 2 Player Pass-and-Play</div></div>
+            <div class="radio-desc">Each player controls one team. Pass the device between half-innings.</div>
+          </div>
+        </div>
+      </div>
+      <div class="setup-group">
+        <div class="setup-label">Pitch Mode</div>
+        <div class="radio-group" id="pitch-mode-select">
+          <div class="radio-option selected" data-value="quick">
+            <div class="radio-header"><div class="radio-dot"></div><div class="radio-title">⚡ Quick Mode</div></div>
+            <div class="radio-desc">One pitch resolves each at-bat. Fast and furious — pure Banana Ball pace.</div>
+          </div>
+          <div class="radio-option" data-value="pro">
+            <div class="radio-header"><div class="radio-dot"></div><div class="radio-title">⚾ Pro Mode</div></div>
+            <div class="radio-desc">Full ball/strike count. Multiple pitches per at-bat. More strategic.</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-xl" id="btn-start">Pick Pitchers &#8594;</button>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY -->
+  <div id="screen-howto" class="screen">
+    <div class="screen-header">
+      <button class="btn-back" id="btn-howto-back">&#8592;</button>
+      <h2>How to Play</h2>
+      <div></div>
+    </div>
+    <div class="screen-body rules-body">
+      <div class="rules-section">
+        <h3>🎯 Goal</h3>
+        <p>First team to <strong>5 points</strong> wins. Win an inning to earn a point. Inning 9 is special — each run scores a point!</p>
+      </div>
+      <div class="rules-section">
+        <h3>⚾ Pitch Zone Mechanic</h3>
+        <p><strong>Pitcher</strong> picks a target zone on the 3×3 grid (+ 2 ball lanes). <strong>Delivery roll</strong> (d6): 1–4 = on target, 5 = drifts one zone, 6 = wild pitch.</p>
+        <p><strong>Batter</strong> picks a swing zone — or TAKE to not swing.</p>
+      </div>
+      <div class="rules-section">
+        <h3>🎲 Contact Results</h3>
+        <div class="roll-table">
+          <div class="roll-row"><span class="roll-badge exact">EXACT</span><span>1=Foul · 2–3=Single · 4=Double · 5=Triple · 6=🍌 Banana Ball!</span></div>
+          <div class="roll-row"><span class="roll-badge close">1 OFF</span><span>1–2=K · 3=Trick Play · 4=Foul · 5=Single · 6=Double</span></div>
+          <div class="roll-row"><span class="roll-badge miss">2+ OFF</span><span>1–2=K · 3–4=Trick Play · 5=Foul · 6=Blooper Single</span></div>
+          <div class="roll-row"><span class="roll-badge ball">BALL</span><span>Take=Ball-Four Sprint (Quick) or +1 Ball (Pro) · Swing=K or Foul</span></div>
+        </div>
+      </div>
+      <div class="rules-section">
+        <h3>🍌 Banana Ball Events</h3>
+        <div class="roll-table">
+          <div class="roll-row"><span class="roll-num">1–2</span><span>🎭 Showboat — reroll: 1–4=Double, 5=Triple, 6=HR</span></div>
+          <div class="roll-row"><span class="roll-num">3</span><span>⭐ Golden Batter — roll twice, keep better (once/game)</span></div>
+          <div class="roll-row"><span class="roll-num">4</span><span>🙌 Fan Caught Foul — reroll: 1–3=OUT, 4–6=dropped</span></div>
+          <div class="roll-row"><span class="roll-num">5</span><span>🏃 Ball-Four Sprint — advance 2–3 bases</span></div>
+          <div class="roll-row"><span class="roll-num">6</span><span>💥 HOME RUN — everyone scores!</span></div>
+        </div>
+      </div>
+      <div class="rules-section">
+        <h3>🎩 Trick Plays</h3>
+        <p>When defense gets a Trick Play opportunity, pick a named play. Each has a difficulty and a minimum roll to succeed (4–6 to confirm). Success earns a Trick Play token.</p>
+        <p><strong>Designated Fielder</strong> (once/game): Auto-confirms the next Trick Play — no roll needed.</p>
+      </div>
+      <div class="rules-section">
+        <h3>🏃 Steal First (Rule #5)</h3>
+        <p>Wild pitch (delivery roll = 6) triggers a Steal First opportunity. Roll d6: 4–6 safe, 1–3 caught stealing.</p>
+      </div>
+      <div class="rules-section">
+        <h3>📣 Fan Challenge (Rule #12)</h3>
+        <p>Once per game per team: after a Trick Play result, challenge the call. Re-rolls the defense confirmation. Used wisely, it can flip an out to safe or vice versa.</p>
+      </div>
+      <div class="rules-section">
+        <h3>📊 Scoring</h3>
+        <p><strong>Innings 1–8:</strong> Score more runs = win 1 point. Tie = no point.<br>
+        <strong>Inning 9:</strong> Every run = 1 point.<br>
+        <strong>Equalizer:</strong> More trick tokens before inning 9 = +1 bonus point.</p>
+      </div>
+      <div class="rules-section">
+        <h3>⚡ Showdown Tiebreaker</h3>
+        <p>Tied after 9 innings: 3 rounds. R1 = full defense, R2 = battery only, R3 = bases loaded. Best of 3.</p>
+      </div>
+      <button class="btn btn-primary" id="btn-howto-play">Got It — Play Ball!</button>
+    </div>
+  </div>
+
+  <!-- PITCHER SELECTION -->
+  <div id="screen-pitcher-select" class="screen">
+    <div class="screen-header">
+      <div></div>
+      <h2>⚾ Choose Your Pitchers</h2>
+      <div></div>
+    </div>
+    <div class="screen-body ps-body">
+      <div class="ps-section">
+        <div class="ps-team-header">
+          <img class="ps-logo" id="ps-away-logo" src="" alt="">
+          <div class="ps-team-name" id="ps-away-name">Away Team</div>
+        </div>
+        <div class="pitcher-grid" id="pitcher-grid-away"></div>
+      </div>
+      <div class="ps-section">
+        <div class="ps-team-header">
+          <img class="ps-logo" id="ps-home-logo" src="" alt="">
+          <div class="ps-team-name" id="ps-home-name">Home Team</div>
+          <div class="ps-ai-label hidden" id="ps-home-ai-label">🤖 AI picks</div>
+        </div>
+        <div id="ps-home-section">
+          <div class="pitcher-grid" id="pitcher-grid-home"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-xl" id="btn-ps-start">Play Ball! &#8594;</button>
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <div id="screen-play" class="screen">
+    <!-- Header: quit · outs · inning caret -->
+    <div class="play-header">
+      <button class="btn-quit-play" id="btn-quit-play" title="Quit game">✕</button>
+      <div class="outs-display">
+        <span class="outs-label">OUT</span>
+        <span class="out-dot" id="out-dot-0"></span>
+        <span class="out-dot" id="out-dot-1"></span>
+        <span class="out-dot" id="out-dot-2"></span>
+      </div>
+      <div class="header-right">
+        <span class="count-display hidden" id="count-display">0-0</span>
+        <span class="inning-display" id="inning-display">▲ 1</span>
+      </div>
+    </div>
+
+    <!-- Scoreboard -->
+    <div class="scoreboard-wrap">
+      <div class="scoreboard" id="scoreboard"></div>
+    </div>
+
+    <!-- Field -->
+    <div class="field-wrap">
+      <svg id="field-svg" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="300" fill="#c8a050" class="foul-bg"/>
+        <path d="M 160,260 L 305,115 A 205,205 0 0,0 15,115 Z" class="outfield-deep"/>
+        <path d="M 160,260 L 291,129 A 185,185 0 0,0 29,129 Z" class="outfield-grass"/>
+        <path d="M 305,115 A 205,205 0 0,0 15,115 L 29,129 A 185,185 0 0,1 291,129 Z" class="warning-track"/>
+        <path d="M 305,115 A 205,205 0 0,0 15,115" fill="none" class="wall-line"/>
+        <ellipse cx="160" cy="175" rx="115" ry="95" class="infield-dirt"/>
+        <polygon points="160,260 249,171 160,82 71,171" class="infield-grass"/>
+        <ellipse cx="160" cy="171" rx="14" ry="10" class="pitchers-mound"/>
+        <image id="logo-pitcher-mound" href="" x="150" y="161" width="20" height="20" preserveAspectRatio="xMidYMid meet" clip-path="circle(10px at 10px 10px)" style="opacity:0.85"/>
+        <ellipse cx="160" cy="260" rx="22" ry="14" class="hp-dirt"/>
+        <line x1="160" y1="260" x2="320" y2="100" class="foul-line"/>
+        <line x1="160" y1="260" x2="0" y2="100" class="foul-line"/>
+        <line x1="160" y1="260" x2="249" y2="171" stroke-width="4" class="baseline"/>
+        <line x1="249" y1="171" x2="160" y2="82" stroke-width="4" class="baseline"/>
+        <line x1="160" y1="82" x2="71" y2="171" stroke-width="4" class="baseline"/>
+        <line x1="71" y1="171" x2="160" y2="260" stroke-width="4" class="baseline"/>
+        <rect x="243" y="165" width="12" height="12" transform="rotate(45,249,171)" class="base" id="base-1b"/>
+        <rect x="154" y="76" width="12" height="12" transform="rotate(45,160,82)" class="base" id="base-2b"/>
+        <rect x="65" y="165" width="12" height="12" transform="rotate(45,71,171)" class="base" id="base-3b"/>
+        <polygon points="155,256 165,256 168,262 160,267 152,262" class="home-plate"/>
+        <image id="logo-batting-hp" href="" x="148" y="246" width="24" height="24" preserveAspectRatio="xMidYMid meet" style="opacity:0.9"/>
+        <circle id="runner-1b" class="runner" cx="249" cy="171" r="7" style="display:none"/>
+        <circle id="runner-2b" class="runner" cx="160" cy="82" r="7" style="display:none"/>
+        <circle id="runner-3b" class="runner" cx="71" cy="171" r="7" style="display:none"/>
+        <circle id="ball-marker" class="ball-marker" cx="160" cy="260" r="5" style="display:none"/>
+        <circle id="score-flash" class="score-flash" cx="160" cy="260" r="25" style="display:none"/>
+      </svg>
+    </div>
+
+    <!-- Matchup bar: fielding row (top) + batting row (bottom) -->
+    <div class="play-matchup">
+      <div class="matchup-row" id="fielding-row">
+        <img class="matchup-logo" id="matchup-fielding-logo" src="" alt="">
+        <div class="matchup-info">
+          <span class="matchup-label" id="matchup-fielding-label">⚾ PITCHING</span>
+          <span class="matchup-player" id="matchup-pitcher-name"></span>
+          <span class="matchup-sub" id="matchup-pitcher-sub"></span>
+        </div>
+        <div class="matchup-btns">
+          <button class="btn btn-pitch" id="btn-pitch">⚾<br><small>PITCH</small></button>
+          <button class="btn btn-fielder" id="btn-fielder">🎩<br><small>FIELDER</small></button>
+        </div>
+      </div>
+      <div class="matchup-row" id="batting-row">
+        <img class="matchup-logo" id="matchup-batting-logo" src="" alt="">
+        <div class="matchup-info">
+          <span class="matchup-label" id="matchup-batting-label">🏏 AT BAT</span>
+          <span class="matchup-player" id="matchup-batter-name"></span>
+          <span class="matchup-sub" id="matchup-batter-sub"></span>
+        </div>
+        <div class="matchup-btns">
+          <button class="btn btn-roll" id="btn-roll">
+            <span class="roll-icon">⚾</span>
+            <span class="roll-label">SWING</span>
+          </button>
+          <button class="btn btn-steal hidden" id="btn-steal">🏃<br><small>STEAL</small></button>
+          <button class="btn btn-golden" id="btn-golden">⭐<br><small>GOLDEN</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASS AND PLAY HANDOFF -->
+  <div id="screen-handoff" class="screen">
+    <div class="handoff-wrap">
+      <div class="handoff-card">
+        <div class="handoff-eyebrow" id="handoff-eyebrow">HALF-INNING OVER</div>
+        <div class="handoff-inning" id="handoff-inning">▲ 1</div>
+        <div class="handoff-score" id="handoff-score">0 — 0</div>
+        <div class="handoff-pass" id="handoff-pass">Pass to Away Team</div>
+        <button class="btn btn-primary btn-xl" id="btn-handoff-ready">I'm Ready &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INNING RESULT -->
+  <div id="screen-inning-result" class="screen">
+    <div class="inning-result-wrap">
+      <div class="result-card">
+        <div class="result-eyebrow" id="result-eyebrow">INNING 1 COMPLETE</div>
+        <div class="result-pts-row">
+          <div class="result-team-col">
+            <img class="result-logo" id="result-away-logo" src="" alt="">
+            <div class="result-team-name" id="result-away-name">Away</div>
+            <div class="result-runs" id="result-away-runs">0 runs</div>
+          </div>
+          <div class="result-vs">
+            <div class="result-pts-big" id="result-pts-display">0 — 0</div>
+            <div class="result-pts-label">POINTS</div>
+          </div>
+          <div class="result-team-col">
+            <img class="result-logo" id="result-home-logo" src="" alt="">
+            <div class="result-team-name" id="result-home-name">Home</div>
+            <div class="result-runs" id="result-home-runs">0 runs</div>
+          </div>
+        </div>
+        <div class="result-equalizer hidden" id="result-equalizer"></div>
+        <div class="result-win-check hidden" id="result-win-check">🏆 5 Points! Game Over!</div>
+        <div class="result-pitcher-change hidden" id="result-pitcher-change">
+          <div class="result-pitcher-label">⚾ Pitcher Change?</div>
+          <p class="result-pitcher-note">Pitchers can only be changed between innings (Rule #11).</p>
+        </div>
+        <button class="btn btn-primary btn-xl" id="btn-next-inning">Next Inning &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOWDOWN TIEBREAKER -->
+  <div id="screen-showdown" class="screen">
+    <div class="showdown-wrap">
+      <div class="showdown-card">
+        <div class="showdown-title">⚡ SHOWDOWN</div>
+        <div class="showdown-sub" id="showdown-sub">Tied after 9 innings! Best of 3 rounds.</div>
+        <div class="showdown-round" id="showdown-round">Round 1</div>
+        <div class="showdown-rolls" id="showdown-rolls"></div>
+        <div class="showdown-result" id="showdown-result"></div>
+        <button class="btn btn-primary btn-xl" id="btn-showdown-roll">Roll!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div id="screen-final" class="screen">
+    <div class="screen-header"><h2>⚾ Game Over</h2></div>
+    <div class="screen-body">
+      <div class="final-card">
+        <div class="final-winner-label" id="final-winner-label">WINNER</div>
+        <img class="final-winner-logo" id="final-winner-logo" src="" alt="">
+        <div class="final-winner-name" id="final-winner-name">Team Name</div>
+        <div class="final-score-row">
+          <div class="final-score-side">
+            <img class="final-team-logo-sm" id="final-away-logo" src="" alt="">
+            <div class="final-score-pts" id="final-away-pts">0</div>
+            <div class="final-team-label" id="final-away-label">Away</div>
+          </div>
+          <div class="final-score-sep">—</div>
+          <div class="final-score-side">
+            <img class="final-team-logo-sm" id="final-home-logo" src="" alt="">
+            <div class="final-score-pts" id="final-home-pts">0</div>
+            <div class="final-team-label" id="final-home-label">Home</div>
+          </div>
+        </div>
+        <div class="final-scoreline" id="final-scoreline"></div>
+        <div class="final-mode-label" id="final-mode-label"></div>
+      </div>
+      <div class="final-actions">
+        <button class="btn btn-primary" id="btn-play-again">Play Again</button>
+        <button class="btn btn-secondary" id="btn-home-final">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAST SCORES -->
+  <div id="screen-past-scores" class="screen">
+    <div class="screen-header">
+      <button class="btn-back" id="btn-scores-back">&#8592;</button>
+      <h2>Past Games</h2>
+      <div></div>
+    </div>
+    <div class="screen-body" id="past-scores-body">
+      <p class="empty-msg">No games played yet.</p>
+    </div>
+  </div>
+
+  <!-- DICE OVERLAY -->
+  <div id="dice-overlay" class="dice-overlay hidden">
+    <div class="dice-face" id="dice-face">6</div>
+    <div class="dice-label" id="dice-label"></div>
+  </div>
+
+  <!-- EVENT OVERLAY -->
+  <div id="event-overlay" class="event-overlay hidden">
+    <div class="event-content" id="event-content">
+      <div class="event-emoji" id="event-emoji">💥</div>
+      <div class="event-title" id="event-title">HOME RUN!</div>
+      <div class="event-sub" id="event-sub"></div>
+      <button class="btn btn-primary" id="btn-event-ok">Continue</button>
+    </div>
+  </div>
+
+  <!-- PITCH ZONE PICKER OVERLAY -->
+  <div id="zone-overlay" class="zone-overlay hidden">
+    <div class="zone-card">
+      <div class="zone-team-badge" id="zone-team-badge">
+        <img class="zone-team-logo" id="zone-team-logo" src="" alt="" />
+        <span id="zone-team-name"></span>
+      </div>
+      <div class="zone-header" id="zone-header">Pick Zone</div>
+      <div class="zone-pitch-grid">
+        <div class="zone-side-col">
+          <div class="zone-ball-cell" data-zone="BI">
+            <span class="zone-ball-label">BALL<br>IN</span>
+          </div>
+        </div>
+        <div class="zone-strike-box">
+          <div class="zone-row">
+            <div class="zone-cell" data-zone="HI"><span class="zone-label">High<br>In</span></div>
+            <div class="zone-cell" data-zone="HM"><span class="zone-label">High<br>Mid</span></div>
+            <div class="zone-cell" data-zone="HO"><span class="zone-label">High<br>Out</span></div>
+          </div>
+          <div class="zone-row">
+            <div class="zone-cell" data-zone="MI"><span class="zone-label">Mid<br>In</span></div>
+            <div class="zone-cell zone-center" data-zone="MM"><span class="zone-label">●</span></div>
+            <div class="zone-cell" data-zone="MO"><span class="zone-label">Mid<br>Out</span></div>
+          </div>
+          <div class="zone-row">
+            <div class="zone-cell" data-zone="LI"><span class="zone-label">Low<br>In</span></div>
+            <div class="zone-cell" data-zone="LM"><span class="zone-label">Low<br>Mid</span></div>
+            <div class="zone-cell" data-zone="LO"><span class="zone-label">Low<br>Out</span></div>
+          </div>
+        </div>
+        <div class="zone-side-col">
+          <div class="zone-ball-cell" data-zone="BO">
+            <span class="zone-ball-label">BALL<br>OUT</span>
+          </div>
+        </div>
+      </div>
+      <div class="zone-legend">
+      </div>
+      <div class="zone-batter-hint hidden" id="zone-batter-hint">Tip: Pick where you think the pitch is going!</div>
+      <div class="zone-actions">
+        <button class="btn btn-ghost zone-take-btn hidden" id="btn-zone-take">⬜ TAKE PITCH (Don't Swing)</button>
+        <button class="btn btn-primary" id="zone-ok-btn" disabled>Confirm Zone &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONE REVEAL OVERLAY -->
+  <div id="zone-reveal-overlay" class="zone-reveal-overlay hidden">
+    <div class="zone-reveal-card">
+      <div class="reveal-accuracy" id="reveal-accuracy">💥 EXACT ZONE!</div>
+      <div class="reveal-grid-wrap">
+        <div class="reveal-side-col">
+          <div class="reveal-ball-cell" id="reveal-BI"><span class="reveal-ball-label">BI</span></div>
+        </div>
+        <div class="reveal-strike-grid" id="reveal-grid"></div>
+        <div class="reveal-side-col">
+          <div class="reveal-ball-cell" id="reveal-BO"><span class="reveal-ball-label">BO</span></div>
+        </div>
+      </div>
+      <div class="reveal-result hidden" id="reveal-result"></div>
+      <button class="btn btn-primary reveal-continue-btn" id="btn-reveal-continue">Continue &#8594;</button>
+    </div>
+  </div>
+
+  <!-- PASS DEVICE OVERLAY (2P mid-at-bat blind handoff) -->
+  <div id="pass-device-overlay" class="pass-device-overlay hidden">
+    <div class="pass-device-card">
+      <div class="pass-device-eyebrow">HAND DEVICE TO</div>
+      <img class="pass-device-logo" id="pass-device-logo" src="" alt="" />
+      <div class="pass-device-team" id="pass-device-team"></div>
+      <div class="pass-device-action">It's your turn to bat</div>
+      <button class="btn btn-primary btn-xl" id="btn-pass-device-ready">I'm Ready &#8594;</button>
+    </div>
+  </div>
+
+  <!-- TRICK PLAY SELECTION OVERLAY -->
+  <div id="trick-select-overlay" class="trick-select-overlay hidden">
+    <div class="trick-select-card">
+      <div class="trick-select-title" id="trick-select-title">🎩 TRICK PLAY!</div>
+      <div class="trick-select-sub" id="trick-select-sub">Select your trick play</div>
+      <div class="trick-play-list" id="trick-play-list"></div>
+      <div class="trick-select-actions">
+        <button class="btn btn-fielder-activate" id="btn-trick-select-fielder" style="display:none">
+          🎩 Use Designated Fielder (auto-confirm)
+        </button>
+        <button class="btn btn-primary" id="btn-trick-select-roll" disabled>Roll to Confirm &#8680;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
